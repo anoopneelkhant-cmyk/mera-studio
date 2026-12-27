@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mera Studio</title>
+<meta name="theme-color" content="#0b1020">
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;margin:0 auto;max-width:520px;padding:12px;background:#0b1020;color:#e8ecf8}
+  h1{text-align:center;font-size:22px;margin:8px 0 14px}
+  nav{display:flex;gap:8px;position:sticky;top:0;background:#0b1020;padding:8px 0;z-index:1}
+  nav button{margin:0;background:#1b2340}
+  nav button.on{background:#6d5efc}
+  section,details{background:#151c33;border:1px solid #27314f;border-radius:16px;padding:14px;margin:12px 0}
+  h3,summary{margin:0 0 6px;font-size:16px;font-weight:bold}
+  summary{margin:0;cursor:pointer}
+  input,select,textarea,button,a.btn{width:100%;font-size:16px;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #33406a;background:#0f1529;color:#e8ecf8}
+  textarea{height:180px}
+  button,a.btn{display:block;background:#2a3563;border:0;text-align:center;text-decoration:none;font-weight:bold}
+  button.main{background:#6d5efc;font-size:18px;padding:15px}
+  button:disabled{opacity:.5}
+  label{display:block;margin-top:10px;font-size:14px}
+  input[type=range]{padding:0;accent-color:#6d5efc}
+  audio,img{width:100%;margin-top:8px;border-radius:12px}
+  p{margin:8px 0;color:#9fb0e0;text-align:center}
+  #status{position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px;background:#27314f;color:#fff}
+  #status:empty{display:none}
+  body{padding-bottom:90px}
+  .row{display:flex;gap:6px;align-items:center}
+  .row span{flex:1;font-size:14px}
+  .row button{width:auto;font-size:14px;padding:10px}
+  ol{padding-left:20px;font-size:14px}
+  [hidden]{display:none!important}
+</style>
+<script>
+(() => {
+  const icons = {192: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAECUlEQVR4Xu3da27bOACFUfWxzukK2sXMDmafU2BQGDCCZGJRuiLFxzn/LTLgZ1J2HOfLz7/+3eCsr2cfCH8IiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiMj36NGT+vufb5/9ZL9+/J70hz7pi++JfnrRzUdKehDQsW6U9M7q90CHdp3/lV9haOvuQJcv/JqH2qI70OX1bPFROKgVA6pRz0O9K3druYBqr3Ht6/dmrYDarG6bUTqxUEAt17XlWPdaKCBqWCWg9ltC+xFvsURAd63lXeO2tERA1CMgIvMHdO85cu/oDcwfEFUJiMjkAfVwgvQwh3omD4jaBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEJg+oh/9j2sMc6pk8IGoTEJGR/u33i2/sfn1M3PhV36cnNsrBZwciIiAiSwR013Fw17gtLRHQtt2wlivUs22zBHTjbfJpI875o5F2oPA5HT78kHCs8OEtjRRQrs3CtBmlE2sF1OBmaKl65rkH2rYDtxT11rj8ynPcAI0XUPkKvXbVdd666ppXXaeNqY6wQ0/rXz9+X7VURy91aJ6dmyqgE/KG8isMbaRfpj69fgafXtFDG0OlUU5f9i7f7xq4Q8/FO/1r/wUNuQPtvubq9nlcae+80Zz3QIcOo2b6nFVo1IB295jeVmt3Prs/UZ9GDajkPeXdNWtmdyaD1jPeG4lH7a5cAz3MoZ6Bd6CSTWj3dru2knrG3X62bdhXYW+VLFJhbRfqc1aXG3sHeih8Bheu6CUKxyqcec9GfR/oo8I1Kw/unE6m0cw8AR293bn82V+eTu2IW5oqoKMNHToBP3Oom0tG7MpsAZ1r6K3dnelEMYeuP5YJA8obqme3zuHM8Crsoz7Xqc9ZhebcgZ7C4+YqU6bzMHlADzdmNHE6D3MeYe/ctYp3jdvSEjvQWw12oxW6eVouoKqH2lLpLHQP9MIlG9KC3ay+A32msKeVi3ln0SPsNX+VUW6JV2HUIyAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiM3+co/DDPQ1M/PkhOxARAREREBEBEREQEQERERARARGZ+Y1EGrADEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQER+Q/q+fxT9+51ZwAAAABJRU5ErkJggg==", 512: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAALy0lEQVR4Xu3dYW7UyBaAUXjMOmEFYTHsgH2C9DSKhDIQoDvtKlf5O+f3aNS+bu7ncpjM+6eP394B0PO/3iUD8C8BAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgKh/otdNz5evH26/6M+fvt/+D8Om3j99/LbpR4c/uGvd30ISuB4B4DoOX/q/IwZcgwCwvWl7/1dKwNYEgI2duPpfkgE2JQDsZ5G970DA7gSAnSy7+h0I2JEAsIctVr8MsBf/IRgb2G77v3u35WemxgmApe24+n/iR8QsywmAdV1g+zsKsDInAFZ0jdXvKMDinABYziW3v6MACxIA1nLV7f/s2lfHdrwCYhWp5egnw6zACYAlpLa/owCLEADOV9v+XgexCAHgZM3trwGsQAA4U3n7awCnEwBOY/trAOcSAM5h+79kGpxCADiBffcrM2E+AQCIEgBm86j7OybDZALAVHbcn5kPMwkA89hutzAlphEAgCgBYBIPtrczK+YQAGaw0e5lYkwgAABRAsBwHmbfxtwYTQAYyxZ7hOkxlAAARAkAA3mAfZwZMo4AAEQJAKN4dD2KSTKIAABECQBAlAAwhLcWxzJPRhAAgCgB4HgeV0cwVQ4nAABRAgAQJQAczJuKccyWYwkAQJQAAEQJAECUAHAkL6lHM2EOJAAAUQIAECUAAFECABAlAABRAsBh/AWVOcyZowgAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAh/n86fth/y5+z5w5igAARAkAQJQAAEQJAECUAABECQBH8hdURjNhDiQAAFECABAlAABRAsDBvKQex2w5lgAARAkAQJQAcDxvKkYwVQ4nAABR758+fote+rV8+frhwAs65GHz2I8Ut+AdOeQjcS4nAIAoAQCIEgBG8YrgKCbJIAIAECUADOTR9XFmyDgCABAlAIzlAfYRpsdQAsArjv0r/LbY2xw7t2PvKdcgAABRAnARxz4tHm7xj7egxSe2+MfjRgLAJFbG7cyKOQQAIEoAmMeD7S1MiWkEgNcN+ksjttufDZrPoLvJ7gSA2QbtuAswGSYTgOuwPpjDN+0yBIDfGvfewAb51biZjLuP7E4AOMe4fbcj0+AUAsBpbL1n5sBZBIAz2X0mwIkE4FIO3yYTXh8f/pk3MuHaD7+DEz4z0wgA52vulOZVsxQB4C8Of4R8VW0bzrneOfeOfQnA1czZLCN8/vR93w9/u60vs3CDUgSAv5v5IHntFTPz6mbeNTYlACxn5pac6arXxb7+2fejc2HPu/Iyz7BWP2tyArigEevmlF084kLmO+UqRtyvUy6EoQSAW43YKX+1+49MT1map9wpdiQA13TK3hlnx8vZ8TP/wcUuh2cCwB1OfLTc6Chw7kc98R6xHT8EZieL/3DYYzJ7ef/08dten5jbDXoYXGfNDbrAe11+IOtcIMfyCoi7LbJ2n3+R8rm76fQP8NI694VdeAV0ZZ8/fS8shR8NmHax51ZnstTF1ggAb/Hl64cF98LLj3R4DBa8Xo//PMjPAK7v8FX4w+I78Sd3zeHCl3aXvebAvZwAqLDL4Cd+CHx94xbfXc/UDDLuLoz75rAIAeAh47YPtzB/HiEACUMf5eygswyd/NDvDIsQAA4wdBPxKjPncQJQMfqBzj6aafS0R39bWIQAcJjRW4ln5sxRBCBkwmOd3TTahAlP+J6wCAFomfBne8KGypow2wnfENYhABxvwp4KMlUOJwA5cx7xbKtjzZnnnO8G6xCAojl/zufsrII5k5zzrWApfhcQAz1vLpvlzeasfrKcAKJmLmVb7G1mzm3m94F1CEDXzD/zM3fZNcyc2MxvAkvx/wOom7lovA66hTvCNE4ATDV5u23HfJjJCYBzlo7XDj85ZfW7C3ECwL9O2T7eCD0zfM7iFRBnLuKzdt86zpqAZ3/evXMC4IWzllHzKGDanM4rIP7jxK3UyYAhswgB4GfnrqdrZ8BsWYpfBcFyfmzJy7ynPn3vw6ucAHjFUgtr6wyYJCsTAF631OZ6tlEJTI8tCAB/suAiW7kExsVeBIC/WHOp/XD6scB82JcA8HeL77iXJvTANLgMAeAmG229X725Cs2rpkMAuNXW27Dmzc0jxe8C4lZ2yi7cKW4kANzBZlmfe8TtvALiLbwOWpDVz72cAHgLu2Y17ghvIAC8kY2zDveCt/EKiEd5HXQiq59HOAHwKDvoLCbPg5wAOIyjwDRWP4dwAuAwttIc5sxRnAA4nqPAIFY/xxIARpGBA1n9jCAAjCUDD7L6GcfPABjL/nqE6TGUEwCTOArcxepnAgFgKhn4K6ufaQSAcyjBT+x95hMAziQDK/8/7rk8AWAJwRJ45Od0AsBCIhmw+lmEALCiS5bA3mc1AsDqto6Bpc/KBIBtbFQCe58tCAC7WqoHNj47EgAuYnIPbHwuQAC4rGOTYONzPX4ZHECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBA1Punj9+il87Rvnz9cPS/ktd9/vTdaHicEwBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBA1Punj9+ilw7Q5gQAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQ9X/HMnvLDN5hCQAAAABJRU5ErkJggg=="};
+  const here = location.href.split(/[?#]/)[0];
+  const manifest = {name: "Mera Studio", short_name: "Mera Studio", start_url: here, display: "standalone",
+    background_color: "#0b1020", theme_color: "#0b1020",
+    icons: Object.entries(icons).map(([n, src]) => ({src, sizes: n + "x" + n, type: "image/png", purpose: "any"}))};
+  for (const [rel, href] of [["manifest", "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest))], ["icon", icons[192]]]) {
+    const link = document.createElement("link");
+    link.rel = rel;
+    link.href = href;
+    document.head.append(link);
+  }
+})();
+</script>
+</head>
+<body>
+<h1>🎙️ Mera Studio</h1>
+<nav><button id="tabVoice" class="on">Voice</button><button id="tabImage">Image</button><button id="tabVideo">Video</button></nav>
+<div id="voicePage">
+<p id="status"></p>
+<details id="keyBox" open><summary>🔑 API key</summary>
+<details><summary>Key kaise banayein?</summary>
+<ol>
+<li>Browser mein elevenlabs.io kholo aur account banao.</li>
+<li>Menu mein "Developers" ya "API Keys" kholo.</li>
+<li>Nayi key banao. Text to Speech, Voices (read) aur User (read) ki permission do.</li>
+<li>Key copy karke neeche paste karo aur "Voices lao" dabao.</li>
+</ol>
+<p>Apni key kisi ko mat bhejo aur uska screenshot mat lo.</p>
+</details>
+<input id="key" type="password" placeholder="ElevenLabs API key" autocomplete="off">
+<button id="load">Voices lao</button>
+</details>
+<section><h3>1. Voice chuno</h3>
+<select id="gender">
+  <option value="">Sab voices</option>
+  <option value="male">Men</option>
+  <option value="female">Women</option>
+</select>
+<select id="voice"><option value="">Pehle voices lao</option></select>
+<select id="character">
+  <option value="">Character style chuno</option>
+  <option value="Sarah,80,80,0,85" data-line="यात्रीगण कृपया ध्यान दें। गाड़ी संख्या एक दो तीन चार, देहरादून से चलकर दिल्ली जाने वाली एक्सप्रेस, प्लेटफ़ॉर्म नंबर एक पर आ रही है।" data-text="यात्रीगण कृपया ध्यान दें। गाड़ी संख्या एक दो तीन चार, देहरादून से चलकर दिल्ली जाने वाली एक्सप्रेस, प्लेटफ़ॉर्म नंबर एक पर आ रही है।">Railway announcement style</option>
+  <option value="Bella,45,80,30,90" data-line="नमस्कार! देवभूमि उत्तराखंड में आपका हार्दिक स्वागत है। यहाँ के पहाड़, नदियाँ और मंदिर आपका इंतज़ार कर रहे हैं।" data-text="नमस्कार! देवभूमि उत्तराखंड में आपका हार्दिक स्वागत है। यहाँ के पहाड़, नदियाँ और मंदिर आपका इंतज़ार कर रहे हैं।">Swagat / welcome (mahila)</option>
+  <option value="George,45,80,30,90" data-line="आदरणीय अतिथिगण, आज के इस शुभ अवसर पर आप सभी का हार्दिक स्वागत और अभिनंदन है।" data-text="आदरणीय अतिथिगण, आज के इस शुभ अवसर पर आप सभी का हार्दिक स्वागत और अभिनंदन है।">Swagat / welcome (purush)</option>
+  <option value="Harry,30,75,60,100" data-line="साथियो, उठो! आज पीछे हटने का दिन नहीं है। जब तक साँस है, तब तक हम लड़ेंगे और जीतकर ही लौटेंगे!">Yodha (warrior)</option>
+  <option value="Callum,35,75,60,90" data-line="तुम्हें क्या लगा, तुम मुझसे बच जाओगे? खेल तो अभी शुरू हुआ है। अगली चाल मेरी होगी... और आख़िरी भी।">Villain</option>
+  <option value="George,45,75,35,90" data-line="बहुत समय पहले की बात है। पहाड़ों के बीच एक छोटा सा गाँव था, जहाँ एक बूढ़ा चरवाहा अपनी बकरियों के साथ रहता था।">Kahani sunane wale dada</option>
+  <option value="Charlie,40,75,45,105" data-line="हार मान लूँ? कभी नहीं! जिस दिन ठान लिया, उस दिन रास्ता खुद बन जाएगा। बस देखते जाओ!">Josheela hero</option>
+  <option value="Liam,35,75,50,110" data-line="हेलो दोस्तो! आज का वीडियो बहुत ही खास है। अगर आप चैनल पर नए हो, तो सब्सक्राइब करना बिल्कुल मत भूलना।">YouTuber</option>
+  <option value="Sarah,70,80,0,100" data-line="नमस्कार, ग्राहक सेवा में आपका स्वागत है। आपकी कॉल हमारे लिए महत्वपूर्ण है। कृपया लाइन पर बने रहें।">Customer care madam</option>
+  <option value="Laura,30,75,60,110" data-line="अरे सुनो ना! आज मौसम कितना प्यारा है। चलो कहीं घूमने चलते हैं, और हाँ, गोलगप्पे तुम खिलाओगे!">Chulbuli ladki</option>
+  <option value="Bella,55,80,20,100" data-line="बच्चो, ध्यान से सुनिए। आज हम पानी के चक्र के बारे में पढ़ेंगे। सूरज की गर्मी से पानी भाप बनकर ऊपर जाता है।">Teacher</option>
+  <option value="River,70,75,0,100" data-line="नमस्कार, पेश है आज की मुख्य जानकारी। पहाड़ी इलाकों में मौसम बदल सकता है, इसलिए यात्रा से पहले ताज़ा हालात ज़रूर जाँच लें।">News / jaankari</option>
+  <option value="Roger,45,75,25,95" data-line="क्या यार, तू भी ना! इतनी टेंशन क्यों ले रहा है? चल, पहले चाय पीते हैं, फिर आराम से सोचेंगे।">Bindaas dost</option>
+</select>
+<details><summary>🔊 Sab characters suno</summary><div id="list"></div></details>
+<button id="preview">Voice suno (preview)</button>
+</section>
+<details><summary>🎚️ Mood aur settings</summary>
+<select id="mood">
+  <option value="50,75,0,100">Normal</option>
+  <option value="30,75,60,100">Emotional</option>
+  <option value="70,80,0,100">Customer care</option>
+  <option value="45,75,30,90">Kahani</option>
+  <option value="35,75,50,110">Energetic (reels)</option>
+</select>
+<label>Stability (kam = zyada bhaav) <b></b><input id="stability" type="range" min="0" max="100" value="50"></label>
+<label>Asli voice jaisi <b></b><input id="similarity" type="range" min="0" max="100" value="75"></label>
+<label>Style / drama <b></b><input id="style" type="range" min="0" max="100" value="0"></label>
+<label>Speed % <b></b><input id="speed" type="range" min="70" max="120" value="100"></label>
+</details>
+<section><h3>2. Script likho</h3>
+<select id="template">
+  <option value="">Ready template chuno</option>
+<optgroup label="Hindi">
+  <option value="नमस्कार! [दुकान का नाम] में आपका स्वागत है। हमारे यहाँ [सामान] उचित दाम पर मिलता है। आज ही पधारें। पता है [पता]।">Dukaan ka ad</option>
+  <option value="सादर निमंत्रण। [वर का नाम] और [वधू का नाम] के शुभ विवाह में आप सपरिवार आमंत्रित हैं। दिनांक [तारीख], स्थान [जगह]। आपकी उपस्थिति हमारे लिए सम्मान की बात होगी।">Shaadi ka nimantran</option>
+  <option value="देवभूमि उत्तराखंड में आपका हार्दिक स्वागत है। आपकी यात्रा सुखद और मंगलमय हो।">Swagat</option>
+  <option value="कृपया ध्यान दें। [कार्यक्रम] [समय] बजे [जगह] पर शुरू होगा। सभी से निवेदन है कि समय पर पहुँचें।">Announcement</option>
+  <option value="जन्मदिन की बहुत-बहुत शुभकामनाएँ, [नाम]! आपका हर दिन खुशियों से भरा रहे।">Janmdin ki badhai</option>
+  <option value="नमस्कार दोस्तों! आज हम बात करेंगे [विषय] के बारे में। वीडियो को आखिर तक ज़रूर देखें।">YouTube / reel shuruaat</option>
+</optgroup>
+<optgroup label="Hinglish">
+  <option value="Dhamaka offer! [Dukaan ka naam] par [saaman] par bhari chhoot. Offer sirf [tareekh] tak. Jaldi aaiye!">Dukaan offer</option>
+  <option value="Hello dosto! Aaj main aapko [topic] ke baare mein ek kamaal ki baat bataunga. End tak zaroor dekhna.">Reel shuruaat</option>
+  <option value="Haar tab nahi hoti jab aap girte ho. Haar tab hoti hai jab aap uthna chhod dete ho.">Motivation</option>
+  <option value="Video pasand aaya ho to like karo, share karo aur [channel ka naam] ko subscribe karna mat bhoolna.">Like aur subscribe</option>
+</optgroup>
+<optgroup label="English">
+  <option value="Big sale at [shop name]! Great discounts on [product]. Hurry, offer ends on [date].">Shop offer</option>
+  <option value="Welcome to [place]. We are delighted to have you here. Have a wonderful visit.">Welcome</option>
+  <option value="Happy birthday, [name]! May your year be full of joy, health and success.">Birthday wish</option>
+  <option value="Hello everyone! Today we are going to talk about [topic]. Let us get started.">Video intro</option>
+</optgroup>
+</select>
+<textarea id="text" placeholder="Apni script yahan paste karo"></textarea>
+<p id="count">0 akshar</p>
+<p id="credits"></p>
+<button id="make" class="main">Audio banao</button>
+<audio id="player" controls hidden></audio>
+<a id="save" class="btn" hidden>MP3 download karo</a>
+</section>
+</div>
+<div id="imagePage" hidden>
+<section><h3>Image banao</h3>
+<input id="prompt" placeholder="Image kaisi chahiye? (English mein)">
+<select id="size">
+  <option value="720,1280">Reels / Shorts (9:16)</option>
+  <option value="1280,720">YouTube (16:9)</option>
+  <option value="1024,1024">Square</option>
+</select>
+<button id="draw" class="main">Image banao</button>
+<p id="imgStatus"></p>
+<img id="picture" alt="" hidden style="width:100%">
+<a id="open" class="btn" target="_blank" hidden>Image kholo (dabaye rakh kar save karo)</a>
+</section>
+</div>
+<div id="videoPage" hidden>
+<section><h3>Video banao</h3>
+<label>Photos chuno (ek ya kai)<input id="vImage" type="file" accept="image/*" multiple></label>
+<label>Audio chuno (khali chhoda to abhi wali voice lagegi)<input id="vAudio" type="file" accept="audio/*"></label>
+<label>Background music (zaroori nahi)<input id="vMusic" type="file" accept="audio/*"></label>
+<label>Music ki awaaz<input id="vVolume" type="range" min="0" max="50" value="12"></label>
+<label><input id="vCaptions" type="checkbox" checked style="width:auto"> Captions (Voice tab ki script se)</label>
+<label>Text animation<select id="vAnim">
+  <option value="fade">Fade</option>
+  <option value="slide">Neeche se upar</option>
+  <option value="pop">Pop / zoom</option>
+  <option value="type">Typewriter</option>
+  <option value="bounce">Bounce</option>
+  <option value="side">Side se entry</option>
+</select></label>
+<label>Text ka rang<select id="vColor">
+  <option value="#ffffff,#000000">Safed</option>
+  <option value="#ffe600,#000000">Peela (reels)</option>
+  <option value="#00f0ff,#001a4d">Neon neela</option>
+  <option value="#ff5ca8,#2a0016">Gulabi</option>
+  <option value="#ffd27a,#4a1f00">Sunehra</option>
+  <option value="#111111,#ffffff">Kaala</option>
+</select></label>
+<label>Text ki jagah<select id="vPlace">
+  <option value="0.82">Neeche</option>
+  <option value="0.55">Beech mein</option>
+  <option value="0.2">Upar</option>
+</select></label>
+<button id="render" class="main">Video banao</button>
+<p id="vStatus"></p>
+<canvas id="canvas" hidden style="width:100%;border-radius:12px"></canvas>
+<video id="result" controls playsinline hidden style="width:100%"></video>
+<a id="vSave" class="btn" hidden>Video download karo</a>
+</section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const BASE = "https://api.elevenlabs.io";
+const store = {
+  get(k){ try { return localStorage.getItem(k) || ""; } catch { return ""; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch {} }
+};
+
+async function call(path, options = {}) {
+  const res = await fetch(BASE + path, {
+    ...options,
+    headers: {"xi-api-key": $("key").value.trim(), "Content-Type": "application/json"}
+  });
+  if (!res.ok) throw new Error(res.status + " " + (await res.text()).slice(0, 300));
+  return res;
+}
+
+const sliders = ["stability", "similarity", "style", "speed"];
+let voices = [];
+const sample = new Audio();
+
+function showValues() {
+  for (const id of sliders) $(id).parentElement.querySelector("b").textContent = $(id).value;
+}
+
+function showVoices() {
+  const g = $("gender").value, keep = $("voice").value || store.get("voice");
+  const list = voices.filter(v => !g || (v.labels || {}).gender === g);
+  $("voice").replaceChildren(...list.map(v => new Option(v.name, v.voice_id)));
+  if (list.some(v => v.voice_id === keep)) $("voice").value = keep;
+}
+
+async function loadVoices() {
+  if (!$("key").value.trim()) { $("status").textContent = "Pehle key daalo."; return; }
+  $("status").textContent = "Voices aa rahi hain...";
+  try {
+    const data = await (await call("/v2/voices?page_size=100")).json();
+    voices = data.voices;
+    showVoices();
+    store.set("key", $("key").value.trim());
+    $("status").textContent = voices.length + " voices mili.";
+    $("keyBox").open = false;
+    showCredits();
+  } catch (e) { $("status").textContent = "Error: " + e.message; }
+}
+
+async function makeAudio() {
+  const text = $("text").value.trim(), voice = $("voice").value;
+  if (/\[[^\]]+\]/.test(text)) { $("status").textContent = "Pehle [ ] wali jagah apni jaankari bharo."; return; }
+  if (!voice || !text) { $("status").textContent = "Voice chuno aur script daalo."; return; }
+  $("make").disabled = true;
+  $("status").textContent = "Audio ban rahi hai...";
+  try {
+    const res = await call("/v1/text-to-speech/" + voice, {
+      method: "POST",
+      body: JSON.stringify({text, model_id: "eleven_multilingual_v2", voice_settings: {
+        stability: $("stability").value / 100,
+        similarity_boost: $("similarity").value / 100,
+        style: $("style").value / 100,
+        speed: $("speed").value / 100
+      }})
+    });
+    lastAudio = await res.blob();
+    const url = URL.createObjectURL(lastAudio);
+    showCredits();
+    $("player").src = url;
+    $("save").href = url;
+    $("save").download = "audio_" + Date.now() + ".mp3";
+    $("player").hidden = $("save").hidden = false;
+    store.set("voice", voice);
+    $("status").textContent = "Ban gaya!";
+  } catch (e) { $("status").textContent = "Error: " + e.message; }
+  $("make").disabled = false;
+}
+
+$("gender").onchange = showVoices;
+$("preview").onclick = () => {
+  const v = voices.find(v => v.voice_id === $("voice").value);
+  if (!v || !v.preview_url) { $("status").textContent = "Is voice ka preview nahi hai."; return; }
+  sample.src = v.preview_url;
+  sample.play().catch(() => { $("status").textContent = "Preview nahi chala."; });
+};
+$("mood").onchange = () => {
+  $("mood").value.split(",").forEach((n, i) => $(sliders[i]).value = n);
+  showValues();
+};
+for (const id of sliders) $(id).oninput = showValues;
+$("draw").onclick = () => {
+  const text = $("prompt").value.trim();
+  if (!text) { $("imgStatus").textContent = "Pehle likho image kaisi chahiye."; return; }
+  const [w, h] = $("size").value.split(",");
+  const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(text) +
+    "?width=" + w + "&height=" + h + "&safe=true&seed=" + Math.floor(Math.random() * 1e6);
+  $("draw").disabled = true;
+  $("imgStatus").textContent = "Image ban rahi hai, 1 minute tak lag sakta hai...";
+  $("picture").hidden = $("open").hidden = true;
+  $("picture").onload = () => {
+    $("picture").hidden = $("open").hidden = false;
+    $("open").href = url;
+    $("imgStatus").textContent = "Ban gayi!";
+    $("draw").disabled = false;
+  };
+  $("picture").onerror = () => {
+    $("imgStatus").textContent = "Image nahi bani. Thodi der baad dobara try karo.";
+    $("draw").disabled = false;
+  };
+  $("picture").src = url;
+};
+let filled = "";
+$("character").onchange = () => {
+  if (!$("character").value) return;
+  const sampleText = $("character").selectedOptions[0].dataset.text;
+  if (sampleText && (!$("text").value.trim() || $("text").value === filled)) { $("text").value = filled = sampleText; countText(); }
+  const [name, ...values] = $("character").value.split(",");
+  const v = voices.find(v => v.name.startsWith(name));
+  if (!v) { $("status").textContent = name + " voice nahi mili. Pehle Voices lao dabao."; return; }
+  $("gender").value = "";
+  showVoices();
+  $("voice").value = v.voice_id;
+  values.forEach((n, i) => $(sliders[i]).value = n);
+  showValues();
+};
+const styled = {};
+function play(src) {
+  sample.src = src;
+  sample.play().catch(() => { $("status").textContent = "Nahi chala, button dobara dabao."; });
+}
+function findVoice(name) {
+  const v = voices.find(v => v.name.startsWith(name));
+  if (!v) $("status").textContent = name + " voice nahi mili. Pehle Voices lao dabao.";
+  return v;
+}
+async function playStyle(option, button) {
+  const [name, stability, similarity, style, speed] = option.value.split(",");
+  const v = findVoice(name);
+  if (!v) return;
+  if (styled[option.value]) return play(styled[option.value]);
+  button.disabled = true;
+  $("status").textContent = "Sample ban raha hai...";
+  try {
+    const res = await call("/v1/text-to-speech/" + v.voice_id, {
+      method: "POST",
+      body: JSON.stringify({
+        text: option.dataset.line, model_id: "eleven_multilingual_v2",
+        voice_settings: {stability: stability / 100, similarity_boost: similarity / 100, style: style / 100, speed: speed / 100}
+      })
+    });
+    styled[option.value] = URL.createObjectURL(await res.blob());
+    $("status").textContent = "";
+    play(styled[option.value]);
+    showCredits();
+  } catch (e) { $("status").textContent = "Error: " + e.message; }
+  button.disabled = false;
+}
+for (const option of [...$("character").options].slice(1)) {
+  const row = document.createElement("div"), label = document.createElement("span");
+  const free = document.createElement("button"), full = document.createElement("button");
+  row.className = "row";
+  label.textContent = option.text;
+  free.textContent = "▶ Voice";
+  full.textContent = "▶ Style";
+  free.onclick = () => {
+    const v = findVoice(option.value.split(",")[0]);
+    if (v && v.preview_url) play(v.preview_url);
+  };
+  full.onclick = () => playStyle(option, full);
+  row.append(label, free, full);
+  $("list").append(row);
+}
+$("template").onchange = () => {
+  const value = $("template").value;
+  if (!value) return;
+  if ($("text").value.trim() && !confirm("Likhi hui script badal dein?")) return;
+  $("text").value = value;
+  countText();
+};
+showValues();
+$("load").onclick = loadVoices;
+function showTab(tab) {
+  for (const t of ["Voice", "Image", "Video"]) {
+    $(t.toLowerCase() + "Page").hidden = t !== tab;
+    $("tab" + t).classList.toggle("on", t === tab);
+  }
+}
+for (const t of ["Voice", "Image", "Video"]) $("tab" + t).onclick = () => showTab(t);
+
+let lastAudio = null;
+function countText() {
+  const n = $("text").value.trim().length;
+  $("count").textContent = n + " akshar, lagbhag " + Math.round(n * 0.06) + " second (andaza)";
+}
+async function showCredits() {
+  try {
+    const d = await (await call("/v1/user/subscription")).json();
+    $("credits").textContent = "Bache credits: " + (d.character_limit - d.character_count);
+  } catch { $("credits").textContent = "Bache credits yahan nahi dikh sake, ElevenLabs website par dekho."; }
+}
+$("text").oninput = countText;
+
+async function makeVideo() {
+  const imageFiles = [...$("vImage").files], audioFile = $("vAudio").files[0] || lastAudio;
+  if (!imageFiles.length || !audioFile) { $("vStatus").textContent = "Image aur audio dono chahiye."; return; }
+  $("render").disabled = true;
+  let context;
+  try {
+    context = new AudioContext();
+    await context.resume();
+    const images = await Promise.all(imageFiles.map(f => createImageBitmap(f)));
+    const image = images[0];
+    const audio = await context.decodeAudioData(await audioFile.arrayBuffer());
+    const canvas = $("canvas"), pen = canvas.getContext("2d");
+    const scale = Math.min(1, 1280 / Math.max(image.width, image.height));
+    canvas.width = Math.round(image.width * scale / 2) * 2;
+    canvas.height = Math.round(image.height * scale / 2) * 2;
+    const output = context.createMediaStreamDestination();
+    const source = context.createBufferSource();
+    source.buffer = audio;
+    source.connect(output);
+    let music = null;
+    const musicFile = $("vMusic").files[0];
+    if (musicFile) {
+      music = context.createBufferSource();
+      music.buffer = await context.decodeAudioData(await musicFile.arrayBuffer());
+      music.loop = true;
+      const gain = context.createGain();
+      gain.gain.value = $("vVolume").value / 100;
+      music.connect(gain).connect(output);
+    }
+    const words = $("vCaptions").checked ? $("text").value.split(/\s+/).filter(Boolean) : [];
+    const lines = [];
+    for (let i = 0; i < words.length; i += 5) lines.push(words.slice(i, i + 5).join(" "));
+    const total = lines.join("").length;
+    const caption = t => {
+      let seen = 0;
+      for (const line of lines) {
+        const from = seen / total;
+        seen += line.length;
+        if (seen >= t * total) return {line, from, to: seen / total};
+      }
+    };
+    const anim = $("vAnim").value, place = Number($("vPlace").value);
+    const [fill, edge] = $("vColor").value.split(",");
+    const stream = canvas.captureStream(30);
+    stream.addTrack(output.stream.getAudioTracks()[0]);
+    const type = ["video/mp4;codecs=avc1,mp4a.40.2", "video/webm"].find(t => MediaRecorder.isTypeSupported(t));
+    const recorder = new MediaRecorder(stream, {mimeType: type});
+    const parts = [];
+    recorder.ondataavailable = e => parts.push(e.data);
+    const stopped = new Promise(done => recorder.onstop = done);
+    let start = null;
+    const draw = () => {
+      const t = start === null ? 0 : Math.min(1, (context.currentTime - start) / audio.duration);
+      const index = Math.min(images.length - 1, Math.floor(t * images.length));
+      const photo = images[index];
+      const z = 1 + 0.12 * (t * images.length - index);
+      const fit = Math.max(canvas.width / photo.width, canvas.height / photo.height) * z;
+      const w = photo.width * fit, h = photo.height * fit;
+      pen.drawImage(photo, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+      const current = lines.length ? caption(t) : null;
+      if (!current) return;
+      const seconds = (t - current.from) * audio.duration;
+      const enter = Math.max(0, Math.min(1, seconds / 0.35));
+      const size = Math.round(Math.min(canvas.width, canvas.height) * 0.065);
+      pen.save();
+      pen.font = "bold " + size + "px sans-serif";
+      pen.textAlign = "center";
+      pen.lineJoin = "round";
+      pen.lineWidth = size / 5;
+      pen.strokeStyle = edge;
+      pen.fillStyle = fill;
+      let text = current.line;
+      let x = 0, y = 0, zoom = 1;
+      if (anim === "fade") pen.globalAlpha = enter;
+      if (anim === "slide") { y = (1 - enter) * size * 3; pen.globalAlpha = enter; }
+      if (anim === "pop") zoom = 0.3 + 0.7 * enter + 0.25 * Math.sin(Math.PI * enter);
+      if (anim === "bounce") y = -Math.abs(Math.cos(enter * Math.PI * 2.5)) * (1 - enter) * size * 3;
+      if (anim === "side") x = -(1 - enter) * canvas.width;
+      if (anim === "type") {
+        const parts = [...new Intl.Segmenter().segment(text)].map(p => p.segment);
+        const part = seconds / Math.max(0.1, (current.to - current.from) * audio.duration * 0.7);
+        text = parts.slice(0, Math.ceil(parts.length * Math.min(1, part))).join("");
+      }
+      const rows = [""];
+      for (const word of text.split(" ")) {
+        const next = (rows[rows.length - 1] + " " + word).trim();
+        if (pen.measureText(next).width > canvas.width * 0.85 && rows[rows.length - 1]) rows.push(word);
+        else rows[rows.length - 1] = next;
+      }
+      pen.translate(canvas.width / 2 + x, canvas.height * place + y);
+      pen.scale(zoom, zoom);
+      rows.forEach((row, i) => {
+        const rowY = (i - (rows.length - 1) / 2) * size * 1.3;
+        pen.strokeText(row, 0, rowY, canvas.width * 0.92);
+        pen.fillText(row, 0, rowY, canvas.width * 0.92);
+      });
+      pen.restore();
+    };
+    canvas.hidden = false;
+    $("result").hidden = $("vSave").hidden = true;
+    $("vStatus").textContent = "Video ban rahi hai (" + Math.ceil(audio.duration) + " second). Screen band ya app switch mat karo.";
+    draw();
+    recorder.start();
+    start = context.currentTime;
+    const timer = setInterval(draw, 33);
+    source.onended = () => { clearInterval(timer); recorder.stop(); };
+    source.start();
+    if (music) music.start();
+    await stopped;
+    const blob = new Blob(parts, {type: type.split(";")[0]});
+    const url = URL.createObjectURL(blob);
+    $("result").src = url;
+    $("vSave").href = url;
+    $("vSave").download = "video_" + Date.now() + (type.startsWith("video/mp4") ? ".mp4" : ".webm");
+    canvas.hidden = true;
+    $("result").hidden = $("vSave").hidden = false;
+    $("vStatus").textContent = "Video ban gayi!";
+  } catch (e) { $("vStatus").textContent = "Error: " + e.message; }
+  if (context) context.close();
+  $("render").disabled = false;
+}
+$("render").onclick = makeVideo;
+$("make").onclick = makeAudio;
+$("key").oninput = () => store.set("key", $("key").value.trim());
+$("key").value = store.get("key");
+if ($("key").value) loadVoices();
+</script>
+</body>
+</html>

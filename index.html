@@ -136,6 +136,7 @@
 <button id="make" class="main">Audio banao</button>
 <audio id="player" controls hidden></audio>
 <a id="save" class="btn" hidden>MP3 download karo</a>
+<details><summary>🕘 Purani audio (history)</summary><div id="history"></div></details>
 </section>
 </div>
 <div id="imagePage" hidden>
@@ -240,7 +241,7 @@ async function makeAudio() {
   $("make").disabled = true;
   $("status").textContent = "Audio ban rahi hai...";
   try {
-    const res = await call("/v1/text-to-speech/" + voice, {
+    const res = await call("/v1/text-to-speech/" + voice + "/with-timestamps", {
       method: "POST",
       body: JSON.stringify({text, model_id: "eleven_multilingual_v2", voice_settings: {
         stability: $("stability").value / 100,
@@ -249,8 +250,11 @@ async function makeAudio() {
         speed: $("speed").value / 100
       }})
     });
-    lastAudio = await res.blob();
+    const data = await res.json();
+    lastAudio = new Blob([Uint8Array.from(atob(data.audio_base64), c => c.charCodeAt(0))], {type: "audio/mpeg"});
+    lastTimes = data.alignment || null;
     const url = URL.createObjectURL(lastAudio);
+    addHistory({text, voice: $("voice").selectedOptions[0].text, audio: lastAudio, times: lastTimes});
     showCredits();
     $("player").src = url;
     $("save").href = url;
@@ -363,6 +367,89 @@ $("template").onchange = () => {
   $("text").value = value;
   countText();
 };
+function timedLines(times) {
+  const words = [];
+  let word = null;
+  times.characters.forEach((c, i) => {
+    if (/\s/.test(c)) { word = null; return; }
+    if (!word) words.push(word = {text: "", start: times.character_start_times_seconds[i]});
+    word.text += c;
+  });
+  const result = [];
+  for (let i = 0; i < words.length; i += 5)
+    result.push({start: words[i].start, line: words.slice(i, i + 5).map(w => w.text).join(" ")});
+  return result;
+}
+
+function database() {
+  return new Promise((done, fail) => {
+    const request = indexedDB.open("mera-studio", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("audio", {keyPath: "id", autoIncrement: true});
+    request.onsuccess = () => done(request.result);
+    request.onerror = () => fail(request.error);
+  });
+}
+async function history(mode, action) {
+  const db = await database();
+  return new Promise((done, fail) => {
+    const tx = db.transaction("audio", mode), request = action(tx.objectStore("audio"));
+    tx.oncomplete = () => { db.close(); done(request.result); };
+    tx.onerror = tx.onabort = () => { db.close(); fail(tx.error); };
+  });
+}
+async function addHistory(item) {
+  try {
+    await history("readwrite", s => s.add(item));
+    const keys = await history("readonly", s => s.getAllKeys());
+    for (const key of keys.slice(0, -20)) await history("readwrite", s => s.delete(key));
+    await showHistory();
+  } catch { $("status").textContent = "Audio ban gayi, par history mein save nahi hui."; }
+}
+async function showHistory() {
+  let items;
+  try { items = await history("readonly", s => s.getAll()); } catch { return; }
+  $("history").replaceChildren(...items.reverse().map(item => {
+    const box = document.createElement("div"), label = document.createElement("p");
+    const player = document.createElement("audio"), save = document.createElement("a");
+    const use = document.createElement("button"), remove = document.createElement("button");
+    label.textContent = item.voice.split(" - ")[0] + ": " + item.text.slice(0, 70);
+    player.controls = true;
+    player.src = save.href = URL.createObjectURL(item.audio);
+    save.className = "btn";
+    save.textContent = "Download";
+    save.download = "audio_" + item.id + ".mp3";
+    use.textContent = "Video mein use karo";
+    use.onclick = () => {
+      lastAudio = item.audio;
+      lastTimes = item.times;
+      $("text").value = item.text;
+      $("vAudio").value = "";
+      countText();
+      showTab("Video");
+    };
+    remove.textContent = "Hatao";
+    remove.onclick = async () => { await history("readwrite", s => s.delete(item.id)); showHistory(); };
+    box.append(label, player, save, use, remove);
+    return box;
+  }));
+  if (!items.length) $("history").textContent = "Abhi koi audio nahi hai.";
+}
+
+const remembered = ["gender", "character", "mood", "stability", "similarity", "style", "speed", "text", "size", "vAnim", "vColor", "vPlace", "vVolume", "vCaptions"];
+function remember() {
+  for (const id of remembered) store.set("s_" + id, $(id).type === "checkbox" ? String($(id).checked) : $(id).value);
+  if ($("voice").value) store.set("voice", $("voice").value);
+}
+for (const id of remembered) {
+  const value = store.get("s_" + id);
+  if (!value) continue;
+  if ($(id).type === "checkbox") $(id).checked = value === "true";
+  else $(id).value = value;
+}
+document.addEventListener("input", remember);
+document.addEventListener("change", remember);
+countText();
+showHistory();
 showValues();
 $("load").onclick = loadVoices;
 function showTab(tab) {
@@ -373,7 +460,7 @@ function showTab(tab) {
 }
 for (const t of ["Voice", "Image", "Video"]) $("tab" + t).onclick = () => showTab(t);
 
-let lastAudio = null;
+let lastAudio = null, lastTimes = null;
 function countText() {
   const n = $("text").value.trim().length;
   $("count").textContent = n + " akshar, lagbhag " + Math.round(n * 0.06) + " second (andaza)";
@@ -427,6 +514,15 @@ async function makeVideo() {
         if (seen >= t * total) return {line, from, to: seen / total};
       }
     };
+    const timed = $("vCaptions").checked && audioFile === lastAudio && lastTimes ? timedLines(lastTimes) : null;
+    const captionAt = t => {
+      if (!timed) return lines.length ? caption(t) : null;
+      const now = t * audio.duration;
+      const k = timed.findLastIndex(c => c.start <= now + 0.05);
+      if (k < 0) return null;
+      return {line: timed[k].line, from: timed[k].start / audio.duration,
+        to: (k + 1 < timed.length ? timed[k + 1].start : audio.duration) / audio.duration};
+    };
     const anim = $("vAnim").value, place = Number($("vPlace").value);
     const [fill, edge] = $("vColor").value.split(",");
     const stream = canvas.captureStream(30);
@@ -445,7 +541,7 @@ async function makeVideo() {
       const fit = Math.max(canvas.width / photo.width, canvas.height / photo.height) * z;
       const w = photo.width * fit, h = photo.height * fit;
       pen.drawImage(photo, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-      const current = lines.length ? caption(t) : null;
+      const current = captionAt(t);
       if (!current) return;
       const seconds = (t - current.from) * audio.duration;
       const enter = Math.max(0, Math.min(1, seconds / 0.35));
